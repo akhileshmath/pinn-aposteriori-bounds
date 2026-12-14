@@ -5,7 +5,10 @@
     "applies_to": [
       "poisson",
       "variable_coefficient",
-      "l_shaped"
+      "l_shaped",
+      "high_contrast",
+      "high_contrast_k10",
+      "high_contrast_k1000"
     ]
   },
   "wb1": {
@@ -27,7 +30,8 @@
     "applies_to": [
       "poisson",
       "variable_coefficient",
-      "l_shaped"
+      "l_shaped",
+      "high_contrast"
     ]
   },
   "tangent_g1": {
@@ -49,7 +53,8 @@
     "applies_to": [
       "poisson",
       "variable_coefficient",
-      "l_shaped"
+      "l_shaped",
+      "high_contrast"
     ]
   },
   "hardbc": {
@@ -59,7 +64,10 @@
     },
     "applies_to": [
       "poisson",
-      "variable_coefficient"
+      "variable_coefficient",
+      "high_contrast",
+      "high_contrast_k10",
+      "high_contrast_k1000"
     ]
   },
   "corner_refined": {
