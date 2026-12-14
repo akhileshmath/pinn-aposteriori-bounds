@@ -137,7 +137,7 @@ def _write(lines: List[str], path: str) -> None:
 
 def table_validation(groups, path):
     lines = [r"\begin{tabular}{llrrrrr}", r"\toprule",
-             r"Benchmark & Variant & Seeds & Finest $n$ & $\eta_a/\|e\|_a$ & $\eta_a^{\mathrm{extr}}/\|e\|_a$ & $\max|\eta_a/\|e\|_a-1|$ \\",
+             r"Benchmark & Variant & Seeds & Finest $n$ & $\eta_h/\|e\|_a$ & $\eta_h^{\mathrm{extr}}/\|e\|_a$ & $\max|\eta_h/\|e\|_a-1|$ \\",
              r"\midrule"]
     last_b = None
     for b, v in ordered_keys(groups):
@@ -268,9 +268,9 @@ def fig_convergence(rows, stem):
             axes[1, j].text(nref[-1], y0 * (nref[-1] / nref[0]) ** (-p), f"$h^{{{'4/3' if p < 2 else '2'}}}$", color=MUTED,
                             ha="right", va="bottom", fontsize=9)
         axes[1, j].set_xlabel("cells per side $n$")
-    axes[0, 0].set_ylabel(r"$\eta_a/\|e\|_a$")
-    axes[1, 0].set_ylabel(r"$|\eta_a/\|e\|_a-1|$")
-    fig.suptitle("Theorem A: the computed estimator approaches the true a-energy error under mesh refinement", fontsize=10)
+    axes[0, 0].set_ylabel(r"$\eta_h/\|e\|_a$")
+    axes[1, 0].set_ylabel(r"$|\eta_h/\|e\|_a-1|$")
+    # suptitle removed for journal: the caption carries it. Was: "Theorem A: the computed estimator approaches the true a-energy error under mesh refinement", fontsize=10
     fig.tight_layout()
     _save(fig, stem)
 
@@ -306,7 +306,7 @@ def fig_decomposition(groups, stem):
                plt.Line2D([], [], color=ORANGE, marker="|", ls="", ms=10, mew=2, label=r"boundary lifting $\|w_a\|_a$"),
                plt.Line2D([], [], color=INK, marker="D", mfc="white", ls="", ms=5, label=r"total $\|e\|_a$ (mean)")]
     fig.legend(handles=handles, loc="lower center", ncol=3, bbox_to_anchor=(0.5, -0.04))
-    fig.suptitle("Where the energy error comes from (dots: single seeds, bars: seed mean)", fontsize=10)
+    # suptitle removed for journal: the caption carries it. Was: "Where the energy error comes from (dots: single seeds, bars: seed mean)", fontsize=10
     fig.tight_layout()
     _save(fig, stem)
 
@@ -339,7 +339,7 @@ def fig_lifting_vs_l2(rows, stem):
     if not h:
         h, l = axes[0, 0].get_legend_handles_labels()
     fig.legend(h, l, loc="lower center", ncol=3, bbox_to_anchor=(0.5, -0.06))
-    fig.suptitle("Lifting energy vs. $L^2$ boundary mismatch (lines: smallest/largest ratio over runs)", fontsize=10)
+    # suptitle removed for journal: the caption carries it. Was: "Lifting energy vs. $L^2$ boundary mismatch (lines: smallest/largest ratio over runs)", fontsize=10
     fig.tight_layout()
     _save(fig, stem)
 
@@ -370,7 +370,7 @@ def fig_loss_vs_estimator(groups, stem):
                 ax.set_xlabel(r"$\|r\|_{L^2}$ (fixed uniform sample)")
     handles = [plt.Line2D([], [], color=GROUP_COLOR[g], marker=GROUP_MARKER[g], ls="", ms=6, label=GROUP_PLAIN[g]) for g in range(3)]
     fig.legend(handles=handles, loc="lower center", ncol=3, bbox_to_anchor=(0.5, -0.03))
-    fig.suptitle("Strong-form residual loss vs. energy-norm quantities (small: single seeds, large: seed mean; hard BC omitted)", fontsize=9.5)
+    # suptitle removed for journal: the caption carries it. Was: "Strong-form residual loss vs. energy-norm quantities (small: single seeds, large: seed mean; hard BC omitted)", fontsize=9.5
     fig.tight_layout()
     _save(fig, stem)
 
