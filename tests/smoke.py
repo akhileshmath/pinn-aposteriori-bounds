@@ -107,7 +107,7 @@ def main() -> int:
 
     print("Validating supported benchmark registry")
     supported = get_supported_benchmarks()
-    if _check("Three supported benchmarks", set(supported.keys()) == {"poisson", "variable_coefficient", "l_shaped"}):
+    if _check("Three supported benchmarks", set(supported.keys()) == {"poisson", "variable_coefficient", "l_shaped", "high_contrast", "high_contrast_k10", "high_contrast_k1000"}):
         passed += 1
     else:
         failed += 1

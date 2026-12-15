@@ -15,7 +15,7 @@ from experiments.common import load_benchmark_configs, validate_benchmark_result
 def main() -> int:
     config_path = os.path.join(PROJECT_ROOT, "configs", "validated_benchmarks.json")
     configs = load_benchmark_configs(config_path)
-    assert set(configs.keys()) == {"poisson", "variable_coefficient", "l_shaped"}
+    assert set(configs.keys()) == {"poisson", "variable_coefficient", "l_shaped", "high_contrast", "high_contrast_k10", "high_contrast_k1000"}
 
     sample_results = [
         {

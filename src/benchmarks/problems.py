@@ -148,9 +148,65 @@ def _l_shaped_problem() -> BenchmarkProblem:
     )
 
 
+HIGH_CONTRAST_KAPPA = 100.0   # sup a / inf a
+HIGH_CONTRAST_DELTA = 0.05    # width of the transition layer at x = 1/2
+
+
+def _high_contrast_problem(kappa: float = HIGH_CONTRAST_KAPPA, key: str = "high_contrast") -> BenchmarkProblem:
+    """Steep coefficient layer: a = 1 + (kappa-1)/2 (1 + tanh((x - 1/2)/delta)), so 1 < a < kappa.
+
+    A smoothed jump from about 1 (left half) to about kappa = 100 (right half) across a layer of width
+    ~delta.  Exact solution u = sin(pi x) sin(pi y) (g = 0); f = -div(a grad u) by automatic differentiation.
+    """
+    delta = HIGH_CONTRAST_DELTA
+
+    def a(x):
+        return 1.0 + 0.5 * (kappa - 1.0) * (1.0 + torch.tanh((x[:, 0:1] - 0.5) / delta))
+
+    def u(x):
+        return torch.sin(np.pi * x[:, 0:1]) * torch.sin(np.pi * x[:, 1:2])
+
+    def grad_u(x):
+        dudx = np.pi * torch.cos(np.pi * x[:, 0:1]) * torch.sin(np.pi * x[:, 1:2])
+        dudy = np.pi * torch.sin(np.pi * x[:, 0:1]) * torch.cos(np.pi * x[:, 1:2])
+        return torch.cat([dudx, dudy], dim=1)
+
+    def f(x):
+        x_ad = x.clone().requires_grad_(True)
+        u_val = u(x_ad)
+        grad = torch.autograd.grad(u_val.sum(), x_ad, create_graph=True)[0]
+        a_val = a(x_ad)
+        divergence = torch.zeros(x.shape[0], 1, device=x.device, dtype=x.dtype)
+        for i in range(2):
+            flux_i = a_val * grad[:, i : i + 1]
+            d_flux = torch.autograd.grad(flux_i.sum(), x_ad, create_graph=True)[0][:, i : i + 1]
+            divergence = divergence + d_flux
+        return (-divergence).detach()
+
+    def g(x):
+        return torch.zeros(x.shape[0], 1, device=x.device, dtype=x.dtype)
+
+    return BenchmarkProblem(
+        name=f"High-contrast coefficient (kappa={kappa:g})",
+        key=key,
+        domain="unit_square",
+        diffusion_coeff=a,
+        source_term=f,
+        boundary_condition=g,
+        exact_solution=u,
+        exact_gradient=grad_u,
+        description=f"Steep coefficient layer with contrast {kappa:g} across x = 1/2.",
+        coercivity_constant=1.0,
+        coefficient_upper_bound=float(kappa),
+    )
+
+
 def get_supported_benchmarks() -> Dict[str, BenchmarkProblem]:
     return {
         "poisson": _poisson_problem(),
         "variable_coefficient": _variable_coefficient_problem(),
         "l_shaped": _l_shaped_problem(),
+        "high_contrast": _high_contrast_problem(),
+        "high_contrast_k10": _high_contrast_problem(10.0, "high_contrast_k10"),
+        "high_contrast_k1000": _high_contrast_problem(1000.0, "high_contrast_k1000"),
     }

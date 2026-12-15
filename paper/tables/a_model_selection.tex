@@ -1,0 +1,23 @@
+\begin{tabular}{llrrrr}
+\toprule
+Benchmark & Criterion & Networks & Spearman $\rho$ & Pairs ordered (\%) & Regret \\
+\midrule
+Poisson & $\eta_h$, finest mesh & 24 & 1.00 & 100 & 1.00 \\
+ & $\eta_h$, coarsest mesh &  & 1.00 & 100 & 1.00 \\
+ & loss $\mathcal L_{\mathrm{res}}+10\,\mathcal L_{\mathrm{BC}}$ &  & 0.21 & 59 & 10.75 \\
+ & $\mathcal L_{\mathrm{res}}$ only &  & -0.51 & 34 & 31.04 \\
+ & $\mathcal L_{\mathrm{BC}}$ only &  & 0.96 & 95 & 1.83 \\
+\midrule
+Variable coefficient & $\eta_h$, finest mesh & 24 & 1.00 & 100 & 1.00 \\
+ & $\eta_h$, coarsest mesh &  & 1.00 & 100 & 1.00 \\
+ & loss $\mathcal L_{\mathrm{res}}+10\,\mathcal L_{\mathrm{BC}}$ &  & 0.51 & 72 & 3.04 \\
+ & $\mathcal L_{\mathrm{res}}$ only &  & -0.58 & 30 & 56.94 \\
+ & $\mathcal L_{\mathrm{BC}}$ only &  & 0.98 & 97 & 1.85 \\
+\midrule
+L-shaped & $\eta_h$, finest mesh & 33 & 1.00 & 99 & 1.00 \\
+ & $\eta_h$, coarsest mesh &  & 0.93 & 91 & 1.60 \\
+ & loss $\mathcal L_{\mathrm{res}}+10\,\mathcal L_{\mathrm{BC}}$ &  & -0.06 & 49 & 3.29 \\
+ & $\mathcal L_{\mathrm{res}}$ only &  & -0.30 & 38 & 11.28 \\
+ & $\mathcal L_{\mathrm{BC}}$ only &  & 0.46 & 71 & 5.21 \\
+\bottomrule
+\end{tabular}
