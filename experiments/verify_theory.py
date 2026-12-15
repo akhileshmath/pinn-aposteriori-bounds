@@ -137,8 +137,13 @@ def check_manufactured(ns: Sequence[int] = (16, 32, 64), ref_n: int = 128) -> Di
         d[m.boundary] = u(m.nodes[m.boundary]) - uhat(m.nodes[m.boundary])[0]
         dual_d, _, wd = estimator_from_vectors(K1, r, d, m)
         gradw = float(np.sqrt(wd @ (K1 @ wd)))
+        Ka = assemble_stiffness(m, cell_average(m, a_benchmark, 4))
+        w_a_norm = float(np.sqrt(wd @ (Ka @ wd)))           # ||w||_a of the Laplace lifting w
         rows.append(dict(n=n, eta=res.eta, eff=res.eta / e_a,
+                         # eta_Delta of Corollary 3.4: (alpha^-2 ||R||_{H^-1}^2 + alpha^-1 ||w||_a^2)^(1/2)
+                         eta_delta=float(np.sqrt(dual_d**2 / ALPHA**2 + w_a_norm**2 / ALPHA)),
                          bound_laplace=float(np.sqrt(dual_d**2 / ALPHA**2 + (BETA / ALPHA) * gradw**2)),
+                         bound_sum=float(dual_d / ALPHA + np.sqrt(BETA / ALPHA) * gradw),
                          bound_sum_factor1=float(dual_d / ALPHA + gradw)))
     return dict(err_a=e_a, err_grad=e_1, rows=rows)
 
@@ -168,7 +173,8 @@ def main() -> None:
     out = check_manufactured((16, 32, 64, 128), ref_n=256)
     print(f"  reference ||e||_a = {out['err_a']:.6e}, ||grad e|| = {out['err_grad']:.6e}")
     for r in out["rows"]:
-        print(f"  n={r['n']:4d}: eta_a/||e||_a = {r['eff']:.5f} | Laplace bound/||grad e|| = {r['bound_laplace']/out['err_grad']:.3f}"
+        print(f"  n={r['n']:4d}: eta_h/||e||_a = {r['eff']:.5f} | eta_Delta/||grad e|| = {r['eta_delta']/out['err_grad']:.3f}"
+              f" | sum form/||grad e|| = {r['bound_sum']/out['err_grad']:.3f}"
               f" | sum-form(factor 1)/||grad e|| = {r['bound_sum_factor1']/out['err_grad']:.3f}")
     print("\n== 4. aliasing: computed eta vs true error, mismatch u_k on an n x n mesh")
     for n in (16, 32):

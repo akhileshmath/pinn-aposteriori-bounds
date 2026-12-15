@@ -121,8 +121,8 @@ def main(argv=None):
         by[(row["benchmark"], row["variant"])].append(row)
 
     lines = [r"\begin{tabular}{rlrrrrrr}", r"\toprule",
-             r"$\beta/\alpha$ & Variant & $\|e\|_a$ & $\eta_h/\|e\|_a$ & residual share (\%) & "
-             r"$\eta_h/(\sqrt{\alpha}\|\nabla e\|)$ & $\eta_a/\|\nabla e\|$ & "
+             r"$\beta/\alpha$ & Variant & $\|e\|_a$ & $\eta_h/\|e\|_a$ & $100\,\rho_h^2/\eta_h^2$ & "
+             r"$\eta_h/(\sqrt{\alpha}\|\nabla e\|)$ & $\eta_\Delta/\|\nabla e\|$ & "
              r"$\eta_\Sigma/\|\nabla e\|$ \\",
              r"\midrule"]
     summary = {}
@@ -143,7 +143,7 @@ def main(argv=None):
         h.write("\n".join(lines) + "\n")
     # second table: error split, boundary mismatch and fixed-sample losses (values stored by run_a.py)
     split = [r"\begin{tabular}{rlrrrrrr}", r"\toprule",
-             r"$\beta/\alpha$ & Variant & $\|R\|_{*,a}$ & $\|w_a\|_a$ & $\|g-\hat u\|_{L^2(\Gamma)}$ & "
+             r"$\beta/\alpha$ & Variant & $\rho_h$ & $\lambda_h$ & $\|g-\hat u\|_{L^2(\Gamma)}$ & "
              r"$\max|\eta_h/\|e\|_a-1|$ & $\mathcal L_{\mathrm{res}}$ & $\mathcal L_{\mathrm{BC}}$ \\",
              r"\midrule"]
     for key in sorted({k[0] for k in by}, key=lambda k: by[(k, next(v for v in ORDER if (k, v) in by))][0]["beta"]):

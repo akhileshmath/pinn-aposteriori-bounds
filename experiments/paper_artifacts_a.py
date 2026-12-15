@@ -103,7 +103,7 @@ def ordered_keys(groups):
 def _sci(x: float) -> str:
     if x is None or (isinstance(x, float) and math.isnan(x)):
         return "--"
-    if x == 0.0:
+    if abs(x) < 1e-14:          # exact zero up to round-off (hard BC)
         return "0"
     e = int(math.floor(math.log10(abs(x))))
     m = x / 10**e
@@ -113,7 +113,7 @@ def _sci(x: float) -> str:
 def _pm_sci(mean: float, sd: float) -> str:
     if isinstance(mean, float) and math.isnan(mean):
         return "--"
-    if mean == 0.0:
+    if abs(mean) < 1e-14:       # exact zero up to round-off (hard BC)
         return "0"
     if isinstance(sd, float) and math.isnan(sd):
         return _sci(mean)
@@ -129,6 +129,18 @@ def _pm_fix(mean: float, sd: float, nd: int = 4) -> str:
     return f"${mean:.{nd}f}\\pm{sd:.{nd}f}$"
 
 
+def _pm_small(mean: float, sd: float) -> str:
+    """Ratio close to 1: four decimals, spread in scientific notation (so that it never prints as 0.0000)."""
+    if mean is None or (isinstance(mean, float) and math.isnan(mean)):
+        return "--"
+    if isinstance(sd, float) and math.isnan(sd):
+        return f"${mean:.4f}$"
+    if sd == 0.0:
+        return f"${mean:.4f}$"
+    e = int(math.floor(math.log10(abs(sd))))
+    return f"${mean:.4f}\\pm{sd / 10**e:.0f}\\!\\times\\!10^{{{e}}}$"
+
+
 def _write(lines: List[str], path: str) -> None:
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as handle:
@@ -136,8 +148,8 @@ def _write(lines: List[str], path: str) -> None:
 
 
 def table_validation(groups, path):
-    lines = [r"\begin{tabular}{llrrrrr}", r"\toprule",
-             r"Benchmark & Variant & Seeds & Finest $n$ & $\eta_h/\|e\|_a$ & $\eta_h^{\mathrm{extr}}/\|e\|_a$ & $\max|\eta_h/\|e\|_a-1|$ \\",
+    lines = [r"\begin{tabular}{llrrrr}", r"\toprule",
+             r"Benchmark & Variant & Finest $n$ & $\eta_h/\|e\|_a$ & $\eta_h^{\mathrm{extr}}/\|e\|_a$ & $\max|\eta_h/\|e\|_a-1|$ \\",
              r"\midrule"]
     last_b = None
     for b, v in ordered_keys(groups):
@@ -147,16 +159,16 @@ def table_validation(groups, path):
         m, s, n = _ms([r["ratio"] for r in rs])
         me, se, _ = _ms([r["ratio_extrap"] for r in rs])
         worst = max(abs(r["ratio"] - 1.0) for r in rs)
-        lines.append(f"{BENCH_LABEL[b] if b != last_b else ''} & {VARIANT_TEX[v]} & {n} & {rs[0]['n_finest']} & "
-                     f"{_pm_fix(m, s)} & {_pm_fix(me, se)} & {worst:.1e} \\\\")
+        lines.append(f"{BENCH_LABEL[b] if b != last_b else ''} & {VARIANT_TEX[v]} & {rs[0]['n_finest']} & "
+                     f"{_pm_small(m, s)} & {_pm_small(me, se)} & {_sci(worst)} \\\\")
         last_b = b
     lines += [r"\bottomrule", r"\end{tabular}"]
     _write(lines, path)
 
 
 def table_decomposition(groups, path):
-    lines = [r"\begin{tabular}{llrrrrr}", r"\toprule",
-             r"Benchmark & Variant & Seeds & $\|e\|_a$ & $\|R\|_{*,a}$ & $\|w_a\|_a$ & residual share of $\|e\|_a^2$ (\%) \\",
+    lines = [r"\begin{tabular}{llrrrr}", r"\toprule",
+             r"Benchmark & Variant & $\|e\|_a$ (reference) & $\rho_h$ & $\lambda_h$ & $100\,\rho_h^2/\eta_h^2$ \\",
              r"\midrule"]
     last_b = None
     for b, v in ordered_keys(groups):
@@ -165,7 +177,7 @@ def table_decomposition(groups, path):
             lines.append(r"\midrule")
         share = [100.0 * r["dual"] ** 2 / (r["dual"] ** 2 + r["lifting"] ** 2) for r in rs]
         ms = _ms(share)
-        lines.append(f"{BENCH_LABEL[b] if b != last_b else ''} & {VARIANT_TEX[v]} & {len(rs)} & "
+        lines.append(f"{BENCH_LABEL[b] if b != last_b else ''} & {VARIANT_TEX[v]} & "
                      f"{_pm_sci(*_ms([r['error_a'] for r in rs])[:2])} & {_pm_sci(*_ms([r['dual'] for r in rs])[:2])} & "
                      f"{_pm_sci(*_ms([r['lifting'] for r in rs])[:2])} & {_pm_fix(ms[0], ms[1], 2)} \\\\")
         last_b = b
@@ -174,15 +186,15 @@ def table_decomposition(groups, path):
 
 
 def table_boundary(groups, path):
-    lines = [r"\begin{tabular}{llrrrr}", r"\toprule",
-             r"Benchmark & Variant & Seeds & $\|g-\hat u\|_{L^2(\Gamma)}$ & $\|\partial_\tau(g-\hat u)\|_{L^2(\Gamma)}$ & $\|w_a\|_a/\|g-\hat u\|_{L^2(\Gamma)}$ \\",
+    lines = [r"\begin{tabular}{llrrr}", r"\toprule",
+             r"Benchmark & Variant & $\|g-\hat u\|_{L^2(\Gamma)}$ & $\|\partial_\tau(g-\hat u)\|_{L^2(\Gamma)}$ & $\lambda_h/\|g-\hat u\|_{L^2(\Gamma)}$ \\",
              r"\midrule"]
     last_b = None
     for b, v in ordered_keys(groups):
         rs = groups[(b, v)]
         if last_b is not None and b != last_b:
             lines.append(r"\midrule")
-        lines.append(f"{BENCH_LABEL[b] if b != last_b else ''} & {VARIANT_TEX[v]} & {len(rs)} & "
+        lines.append(f"{BENCH_LABEL[b] if b != last_b else ''} & {VARIANT_TEX[v]} & "
                      f"{_pm_sci(*_ms([r['bnd_l2'] for r in rs])[:2])} & {_pm_sci(*_ms([r['bnd_tan'] for r in rs])[:2])} & "
                      f"{_pm_fix(*_ms([r['lift_per_l2'] for r in rs])[:2], nd=2)} \\\\")
         last_b = b
@@ -191,8 +203,8 @@ def table_boundary(groups, path):
 
 
 def table_loss(groups, path):
-    lines = [r"\begin{tabular}{llrrrrr}", r"\toprule",
-             r"Benchmark & Variant & Seeds & $\|r\|_{L^2}$ (uniform sample) & $\|R\|_{*,a}$ & $\|R\|_{*,a}/\|r\|_{L^2}$ & $\|e\|_a$ \\",
+    lines = [r"\begin{tabular}{llrrrr}", r"\toprule",
+             r"Benchmark & Variant & $\mathrm{RMS}(r)$ & $\rho_h$ & $\rho_h/\mathrm{RMS}(r)$ & $\|e\|_a$ (reference) \\",
              r"\midrule"]
     last_b = None
     for b, v in ordered_keys(groups):
@@ -201,7 +213,7 @@ def table_loss(groups, path):
             lines.append(r"\midrule")
         rl = [math.sqrt(r["res_loss"]) for r in rs]
         ratio = [r["dual"] / math.sqrt(r["res_loss"]) for r in rs]
-        lines.append(f"{BENCH_LABEL[b] if b != last_b else ''} & {VARIANT_TEX[v]} & {len(rs)} & "
+        lines.append(f"{BENCH_LABEL[b] if b != last_b else ''} & {VARIANT_TEX[v]} & "
                      f"{_pm_sci(*_ms(rl)[:2])} & {_pm_sci(*_ms([r['dual'] for r in rs])[:2])} & "
                      f"{_pm_sci(*_ms(ratio)[:2])} & {_pm_sci(*_ms([r['error_a'] for r in rs])[:2])} \\\\")
         last_b = b

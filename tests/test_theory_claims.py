@@ -32,6 +32,8 @@ def test_energy_identity_variable_a_and_bounds():
         assert row["eta"] / np.sqrt(vt.BETA) <= out["err_grad"] * (1 + 1e-3)   # two-sided bound
         assert out["err_grad"] <= row["eta"] / np.sqrt(vt.ALPHA) * (1 + 1e-3)
         assert out["err_grad"] <= row["bound_laplace"] * (1 + 1e-3)             # Prop. (i)
+        assert out["err_grad"] <= row["eta_delta"] * (1 + 1e-3)                 # eta_Delta, Cor. 3.4
+        assert row["eta_delta"] <= row["bound_sum"] * (1 + 1e-12)
 
 
 def test_aliasing_at_mesh_scale():
