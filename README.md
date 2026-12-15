@@ -59,8 +59,7 @@ Stored results (one JSON file per run; no weights):
 
 ```
 results/a_energy_runs/runs/                    81 runs (Tables 1-5, Figures 1-3)
-results/a_energy_high_contrast/runs/            4 runs, seed 0 (Tables 6-7)
-results/a_energy_high_contrast_laptop/runs/    36 runs, seeds 1-9 (Tables 6-7)
+results/a_energy_high_contrast/runs/           40 runs, seeds 0-9 (Tables 6-7)
 results/paper/                                  JSON written by the table scripts
 ```
 
@@ -85,10 +84,10 @@ python experiments/verify_theory.py          # checks of Section 5.8
 ```
 
 Tables 6-7 also evaluate the Laplace-based bounds from the networks, so they need the weights
-(Section 6) in `results/a_energy_high_contrast*/weights/`:
+(Section 6) in `results/a_energy_high_contrast/weights/`:
 
 ```bash
-python experiments/high_contrast_a.py --runs results/a_energy_high_contrast results/a_energy_high_contrast_laptop
+python experiments/high_contrast_a.py
 ```
 
 Retraining the networks (CPU, double precision; several hours):
