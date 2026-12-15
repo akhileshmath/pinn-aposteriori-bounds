@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""High-contrast study: how sharp are the bounds of Corollary 3.3 when beta/alpha = 100?
+"""High-contrast study: how sharp are the bounds of Corollary 3.4 when beta/alpha = 100?
 
     python experiments/high_contrast_a.py --runs results/a_energy_high_contrast
 
@@ -10,8 +10,8 @@ and, for every network, evaluates on the finest mesh of its ladder (P1, same qua
 
   eta_h        a-energy estimator (Theorem 3.2), compared with the true ||e||_a
   lap_bound    eta_a = (alpha^-2 ||R||_{H^-1}^2 + alpha^-1 ||w||_a^2)^(1/2) with the LAPLACE lifting w
-               (Corollary 3.3, upper bound of ||grad e||)
-  sum_bound    alpha^-1 ||R||_{H^-1} + sqrt(beta/alpha) ||grad w||          (Corollary 3.3)
+               (Corollary 3.4, upper bound of ||grad e||)
+  sum_bound    alpha^-1 ||R||_{H^-1} + sqrt(beta/alpha) ||grad w||          (Corollary 3.4)
   sum_naive    alpha^-1 ||R||_{H^-1} + ||grad w||   (no proof; reported for comparison)
   interval     [eta_h / sqrt(beta), eta_h / sqrt(alpha)]  (two-sided bound of ||grad e||)
 All ratios are taken against the true unweighted error ||grad e|| unless stated otherwise.

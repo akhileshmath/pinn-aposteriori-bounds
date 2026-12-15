@@ -52,14 +52,14 @@ VARIANT_TEX = {"baseline": r"baseline ($w_b{=}10$)", "wb1": r"$w_b{=}1$", "wb100
                "tangent_g1": r"tangential, $\gamma{=}1$", "tangent_g10": r"tangential, $\gamma{=}10$",
                "hardbc": "hard BC", "corner_refined": "corner-refined (interior+boundary)",
                "corner_interior_only": "corner-refined (interior only)"}
-VARIANT_SHORT = {"baseline": "baseline", "wb1": "w_b=1", "wb100": "w_b=100", "sparse_bnd_16": "16 bnd",
+VARIANT_SHORT = {"baseline": "baseline", "wb1": r"$w_b{=}1$", "wb100": r"$w_b{=}100$", "sparse_bnd_16": "16 bnd",
                  "sparse_bnd_64": "64 bnd", "tangent_g001": "γ=0.01", "tangent_g01": "γ=0.1", "tangent_g1": "γ=1",
                  "tangent_g10": "γ=10", "hardbc": "hard BC", "corner_refined": "corner", "corner_interior_only": "corner-int"}
 GROUP = {"baseline": 0, "wb1": 0, "wb100": 0, "sparse_bnd_16": 0, "sparse_bnd_64": 0,
          "tangent_g001": 1, "tangent_g01": 1, "tangent_g1": 1, "tangent_g10": 1, "hardbc": 1,
          "corner_refined": 2, "corner_interior_only": 2}
-GROUP_NAME = ["baseline, $w_b$ sweep, fixed boundary points", "tangential penalty / hard BC", "corner-refined collocation"]
-GROUP_PLAIN = ["baseline, w_b sweep, fixed boundary pts", "tangential penalty / hard BC", "corner-refined collocation"]
+GROUP_NAME = ["baseline, $w_b$ sweep, fixed boundary points", "tangential penalty", "corner-refined collocation"]
+GROUP_PLAIN = ["baseline, $w_b$ sweep, fixed boundary pts", "tangential penalty", "corner-refined collocation"]
 GROUP_COLOR, GROUP_MARKER = [BLUE, ORANGE, AQUA], ["o", "s", "^"]
 
 
@@ -314,9 +314,9 @@ def fig_decomposition(groups, stem):
         if "hardbc" in vs:
             ax.annotate("lifting $\\equiv 0$", (0.98, vs.index("hardbc") + 0.12), xycoords=("axes fraction", "data"),
                         ha="right", fontsize=8, color=MUTED, va="center")
-    handles = [plt.Line2D([], [], color=BLUE, marker="|", ls="", ms=10, mew=2, label=r"residual $\|R\|_{*,a}$"),
-               plt.Line2D([], [], color=ORANGE, marker="|", ls="", ms=10, mew=2, label=r"boundary lifting $\|w_a\|_a$"),
-               plt.Line2D([], [], color=INK, marker="D", mfc="white", ls="", ms=5, label=r"total $\|e\|_a$ (mean)")]
+    handles = [plt.Line2D([], [], color=BLUE, marker="|", ls="", ms=10, mew=2, label=r"computed residual term $\rho_h$"),
+               plt.Line2D([], [], color=ORANGE, marker="|", ls="", ms=10, mew=2, label=r"computed lifting term $\lambda_h$"),
+               plt.Line2D([], [], color=INK, marker="D", mfc="white", ls="", ms=5, label=r"reference error $\|e\|_a$ (mean)")]
     fig.legend(handles=handles, loc="lower center", ncol=3, bbox_to_anchor=(0.5, -0.04))
     # suptitle removed for journal: the caption carries it. Was: "Where the energy error comes from (dots: single seeds, bars: seed mean)", fontsize=10
     fig.tight_layout()
@@ -346,7 +346,7 @@ def fig_lifting_vs_l2(rows, stem):
         _clean_log(ax)
         ax.set_xlabel(r"$\|g-\hat u\|_{L^2(\Gamma)}$")
         ax.set_title(BENCH_LABEL[b], fontsize=10)
-    axes[0, 0].set_ylabel(r"boundary lifting $\|w_a\|_a$")
+    axes[0, 0].set_ylabel(r"computed lifting $\lambda_h$")
     h, l = axes[0, -1].get_legend_handles_labels()
     if not h:
         h, l = axes[0, 0].get_legend_handles_labels()
