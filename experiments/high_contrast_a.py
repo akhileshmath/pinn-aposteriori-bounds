@@ -84,6 +84,10 @@ def evaluate_run(run, runs_dir):
         "interval_high_over_true": eta_h / np.sqrt(alpha) / e_1,
         "ref_self_convergence_rel": ev.get("ref_self_convergence_rel"),
         "extrapolated_over_true_a": run["extrapolation"].get("limit_over_true"),
+        "dual_a": ev["levels"][-1]["dual_norm"], "lifting_a": ev["levels"][-1]["lifting_norm"],
+        "bnd_l2": ev["boundary"]["l2"],
+        "fixed_res_loss": run["fixed_sample"]["residual_loss"],
+        "fixed_bnd_loss": run["fixed_sample"]["boundary_loss"],
     }
 
 
@@ -107,6 +111,7 @@ def main(argv=None):
     ap.add_argument("--runs", nargs="+", default=[os.path.join(PROJECT_ROOT, "results", "a_energy_high_contrast")],
                     help="one or more run folders (each with runs/ and weights/)")
     ap.add_argument("--table", default=os.path.join(PROJECT_ROOT, "paper", "tables", "a_high_contrast.tex"))
+    ap.add_argument("--split-table", default=os.path.join(PROJECT_ROOT, "paper", "tables", "a_high_contrast_split.tex"))
     ap.add_argument("--json", default=os.path.join(PROJECT_ROOT, "results", "paper", "a_high_contrast.json"))
     args = ap.parse_args(argv)
 
@@ -115,10 +120,10 @@ def main(argv=None):
     for row in rows:
         by[(row["benchmark"], row["variant"])].append(row)
 
-    lines = [r"\begin{tabular}{rlrrrrrrr}", r"\toprule",
-             r"$\beta/\alpha$ & Variant & Seeds & $\|e\|_a$ & $\eta_h/\|e\|_a$ & residual share (\%) & "
+    lines = [r"\begin{tabular}{rlrrrrrr}", r"\toprule",
+             r"$\beta/\alpha$ & Variant & $\|e\|_a$ & $\eta_h/\|e\|_a$ & residual share (\%) & "
              r"$\eta_h/(\sqrt{\alpha}\|\nabla e\|)$ & $\eta_a/\|\nabla e\|$ & "
-             r"$\frac{\|R\|_{H^{-1}}}{\alpha}+\sqrt{\tfrac{\beta}{\alpha}}\|\nabla w\|$ over $\|\nabla e\|$ \\",
+             r"$\eta_\Sigma/\|\nabla e\|$ \\",
              r"\midrule"]
     summary = {}
     for key in sorted({k[0] for k in by}, key=lambda k: by[(k, next(v for v in ORDER if (k, v) in by))][0]["beta"]):
@@ -127,7 +132,7 @@ def main(argv=None):
         if not rs:
             continue
         lines.append(" & ".join([
-            f"{rs[0]['beta'] / rs[0]['alpha']:g}", VARIANT_LABEL[v], str(len(rs)), fmt_sci([x["true_a"] for x in rs]),
+            f"{rs[0]['beta'] / rs[0]['alpha']:g}", VARIANT_LABEL[v], fmt_sci([x["true_a"] for x in rs]),
             fmt([x["eta_h_over_true_a"] for x in rs], 4), fmt([x["residual_share_pct"] for x in rs], 1),
             fmt([x["interval_high_over_true"] for x in rs], 2), fmt([x["lap_bound_over_true"] for x in rs], 2),
             fmt([x["sum_bound_over_true"] for x in rs], 2)]) + r" \\")
@@ -136,6 +141,31 @@ def main(argv=None):
     os.makedirs(os.path.dirname(args.table), exist_ok=True)
     with open(args.table, "w", encoding="utf-8") as h:
         h.write("\n".join(lines) + "\n")
+    # second table: error split, boundary mismatch and fixed-sample losses (values stored by run_a.py)
+    split = [r"\begin{tabular}{rlrrrrrr}", r"\toprule",
+             r"$\beta/\alpha$ & Variant & $\|R\|_{*,a}$ & $\|w_a\|_a$ & $\|g-\hat u\|_{L^2(\Gamma)}$ & "
+             r"$\max|\eta_h/\|e\|_a-1|$ & $\mathcal L_{\mathrm{res}}$ & $\mathcal L_{\mathrm{BC}}$ \\",
+             r"\midrule"]
+    for key in sorted({k[0] for k in by}, key=lambda k: by[(k, next(v for v in ORDER if (k, v) in by))][0]["beta"]):
+        for v in ORDER:
+            rs = by.get((key, v), [])
+            if not rs:
+                continue
+            dev = max(abs(x["eta_h_over_true_a"] - 1.0) for x in rs)
+            cells = [f"{rs[0]['beta'] / rs[0]['alpha']:g}", VARIANT_LABEL[v],
+                     fmt_sci([x["dual_a"] for x in rs])]
+            for k in ("lifting_a", "bnd_l2", None, "fixed_res_loss", "fixed_bnd_loss"):
+                if k is None:
+                    e = int(np.floor(np.log10(dev))) if dev > 0 else 0
+                    cells.append(f"${dev / 10**e:.1f}\\,\\times\\!10^{{{e}}}$")
+                elif max(abs(x[k]) for x in rs) == 0.0:
+                    cells.append("$0$")
+                else:
+                    cells.append(fmt_sci([x[k] for x in rs]))
+            split.append(" & ".join(cells) + r" \\")
+    split += [r"\bottomrule", r"\end{tabular}"]
+    with open(args.split_table, "w", encoding="utf-8") as h:
+        h.write("\n".join(split) + "\n")
     os.makedirs(os.path.dirname(args.json), exist_ok=True)
     with open(args.json, "w", encoding="utf-8") as h:
         json.dump({"runs": rows, "by_variant": summary}, h, indent=2, default=float)
